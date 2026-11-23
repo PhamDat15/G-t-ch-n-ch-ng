@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/db";
+import { prisma, Prisma } from "@/lib/db";
 import ArticleTable, { ArticleItem } from "@/components/ArticleTable";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/admin-auth";
@@ -15,7 +15,7 @@ export default async function CmsArticlesPage({
   const isLeader = currentUser?.role === "ADMIN" || currentUser?.role === "EDITOR";
 
   // Phóng viên xem bài của mình (hoặc bài có tên tác giả / username trùng)
-  const whereCondition: any = {};
+  const whereCondition: Prisma.ArticleWhereInput = {};
   if (q) {
     whereCondition.title = { contains: q, mode: "insensitive" };
   }
@@ -46,7 +46,7 @@ export default async function CmsArticlesPage({
   })) as unknown as ArticleItem[];
 
   // Đếm số lượng bài viết để hiển thị badge số lượng trên từng tab
-  const countWhereBase: any = !isLeader && currentUser ? {
+  const countWhereBase: Prisma.ArticleWhereInput = !isLeader && currentUser ? {
     OR: [
       { authorId: currentUser.id },
       { author: currentUser.fullName },

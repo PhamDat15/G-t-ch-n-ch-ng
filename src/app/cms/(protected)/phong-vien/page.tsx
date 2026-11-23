@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/db";
+import { prisma, Prisma } from "@/lib/db";
 import { getCurrentUser, FALLBACK_USERS } from "@/lib/admin-auth";
 import { redirect } from "next/navigation";
 
@@ -32,7 +32,10 @@ export default async function ReportersManagementPage() {
   }
 
   // 2. Lấy danh sách đầy đủ tất cả tài khoản
-  let users: any[] = [];
+  type UserWithCount = Prisma.UserGetPayload<{
+    include: { _count: { select: { articles: true } } };
+  }>;
+  let users: UserWithCount[] = [];
   try {
     users = await prisma.user.findMany({
       orderBy: { createdAt: "asc" },

@@ -35,6 +35,7 @@ const database = canReuseClient
   ? { prisma: globalForPrisma.prisma as PrismaClient, pool: globalForPrisma.prismaPool }
   : createPrismaClient();
 
+export { Prisma } from "@/generated/prisma/client";
 export const prisma = database.prisma;
 
 if (process.env.NODE_ENV !== "production") {

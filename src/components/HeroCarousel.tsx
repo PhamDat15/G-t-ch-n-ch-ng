@@ -134,8 +134,9 @@ export default function HeroCarousel({ articles }: { articles: HeroArticle[] }) 
           <div className="mt-5 flex items-center justify-between">
             <span className="inline-flex items-center gap-2 rounded-lg bg-[#d49a37] px-4 py-2 text-xs sm:text-sm font-bold text-slate-950 shadow-md transition group-hover:bg-[#b88226]">
               Đọc bài viết
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              {/* Icon Arrow Solid */}
+              <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
               </svg>
             </span>
 
@@ -165,32 +166,29 @@ export default function HeroCarousel({ articles }: { articles: HeroArticle[] }) 
         </div>
       </Link>
 
-      {/* Nút mũi tên lướt qua trái / phải (Hiện khi hover hoặc trên màn hình cảm ứng) */}
-      {articles.length > 1 && (
-        <>
+          {/* Nút lướt sang trái với Icon Solid */}
           <button
             type="button"
             onClick={handlePrev}
             aria-label="Bài trước"
             className="absolute left-3 top-1/2 -translate-y-1/2 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm border border-white/20 opacity-0 transition-all duration-300 hover:bg-[#d49a37] hover:text-slate-950 hover:scale-110 group-hover:opacity-100"
           >
-            <svg className="w-5 h-5 -ml-0.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+            <svg className="w-5 h-5 -ml-0.5 fill-current" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clipRule="evenodd" />
             </svg>
           </button>
 
+          {/* Nút lướt sang phải với Icon Solid */}
           <button
             type="button"
             onClick={handleNext}
             aria-label="Bài kế tiếp"
             className="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm border border-white/20 opacity-0 transition-all duration-300 hover:bg-[#d49a37] hover:text-slate-950 hover:scale-110 group-hover:opacity-100"
           >
-            <svg className="w-5 h-5 -mr-0.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+            <svg className="w-5 h-5 -mr-0.5 fill-current" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clipRule="evenodd" />
             </svg>
           </button>
-        </>
-      )}
     </article>
   );
 }

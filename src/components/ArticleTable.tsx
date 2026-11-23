@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -27,13 +27,15 @@ export default function ArticleTable({
   isLeader?: boolean;
   currentFilter?: string;
 }) {
+  const [prevInitial, setPrevInitial] = useState(initialArticles);
   const [articles, setArticles] = useState<ArticleItem[]>(initialArticles);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const router = useRouter();
 
-  useEffect(() => {
+  if (initialArticles !== prevInitial) {
+    setPrevInitial(initialArticles);
     setArticles(initialArticles);
-  }, [initialArticles]);
+  }
 
   // 1. Duyệt bài / Hạ bài (On-air / Pending)
   const handleToggleStatus = async (id: string, currentStatus: string) => {
@@ -55,7 +57,7 @@ export default function ArticleTable({
           setArticles((prev) => prev.filter((art) => art.id !== id));
         } else {
           setArticles((prev) =>
-            prev.map((art) => (art.id === id ? { ...art, status: newStatus as any } : art))
+            prev.map((art) => (art.id === id ? { ...art, status: newStatus as "PUBLISHED" | "PENDING" | "DRAFT" | "REJECTED" } : art))
           );
         }
         router.refresh();

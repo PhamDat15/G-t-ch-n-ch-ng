@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { CATEGORIES } from "@/lib/constants";
 import WorldClockWeather from "@/components/WorldClockWeather";
 
-export default function HeaderClient({ currentCategory, siteName, slogan }: { currentCategory: string; siteName: string; slogan: string }) {
+export default function HeaderClient({ currentCategory, siteName }: { currentCategory: string; siteName: string; slogan?: string }) {
   const [compact, setCompact] = useState(false);
   const [query, setQuery] = useState("");
   const router = useRouter();
@@ -82,7 +82,10 @@ export default function HeaderClient({ currentCategory, siteName, slogan }: { cu
               }}
               className="relative flex min-w-0 flex-1 items-center rounded-full bg-white/95 backdrop-blur-md px-4 py-1.5 shadow-lg shadow-black/20 focus-within:ring-2 focus-within:ring-[#d49a37] md:w-80"
             >
-              <svg className="w-4 h-4 text-slate-500 shrink-0 mr-2.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+              {/* Icon Search Solid */}
+              <svg className="w-4 h-4 text-slate-500 shrink-0 mr-2.5 fill-current" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clipRule="evenodd" />
+              </svg>
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -90,12 +93,15 @@ export default function HeaderClient({ currentCategory, siteName, slogan }: { cu
                 aria-label="Tìm kiếm bài viết"
                 className="min-w-0 flex-1 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 outline-none"
               />
+              {/* Nút bấm Tìm kiếm với Icon Arrow Solid */}
               <button
                 type="submit"
                 aria-label="Tìm kiếm"
                 className="ml-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#d49a37] text-white shadow hover:bg-[#b88226] transition shrink-0"
               >
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
               </button>
             </form>
           </div>
