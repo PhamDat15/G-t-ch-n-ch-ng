@@ -46,7 +46,8 @@ export default function ArticleImportForm({ defaultAuthor = "Ban Biên tập Vi�
   // State cho bài viết Word thông thường
   const [file, setFile] = useState<File | null>(null);
 
-  // State riêng cho Multimedia (YouTube)
+  // State riêng cho Multimedia: Có 2 định dạng (video YouTube hoặc file Word docx phóng sự ảnh)
+  const [multimediaType, setMultimediaType] = useState<"video" | "docx">("video");
   const [youtubeUrl, setYoutubeUrl] = useState("");
   const [youtubeVideoId, setYoutubeVideoId] = useState("");
   const [videoTitle, setVideoTitle] = useState("");
@@ -398,121 +399,226 @@ export default function ArticleImportForm({ defaultAuthor = "Ban Biên tập Vi�
         </div>
 
         {/* ------------------------------------------------------------- */}
-        {/* KHỐI 1: NẾU LÀ CHUYÊN MỤC MULTIMEDIA (DÁN LINK YOUTUBE)       */}
+        {/* KHỐI 1: NẾU LÀ CHUYÊN MỤC MULTIMEDIA                          */}
         {/* ------------------------------------------------------------- */}
         {isMultimedia ? (
-          <form onSubmit={handleMultimediaSubmit} className="space-y-6 pt-6">
-            <div className="rounded-xl border border-amber-200 bg-[#fffdfa] p-4 text-xs text-amber-900 leading-relaxed">
-              💡 <strong>Chế độ Video Multimedia:</strong> Bạn chỉ cần dán đường link video từ YouTube (kể cả YouTube Shorts), hệ thống sẽ tự động trích xuất tiêu đề, tích hợp trình phát video và dùng ảnh đại diện ở trên.
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                Đường link Video YouTube *
-              </label>
-              <div className="flex gap-2">
-                <input
-                  type="url"
-                  value={youtubeUrl}
-                  onChange={(e) => setYoutubeUrl(e.target.value)}
-                  placeholder="https://www.youtube.com/watch?v=... hoặc https://youtu.be/..."
-                  className="flex-1 bg-white border border-slate-300 rounded px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#d49a37]"
-                />
+          <div className="space-y-6 pt-6">
+            {/* Bộ chọn định dạng bài Multimedia: Video YouTube hoặc Phóng sự ảnh Word */}
+            <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 pb-4">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                Định dạng Multimedia:
+              </span>
+              <div className="flex rounded-lg bg-slate-100 p-1 border border-slate-200">
                 <button
                   type="button"
-                  onClick={handleFetchYoutubeInfo}
-                  disabled={isFetchingYt || !youtubeUrl.trim()}
-                  className="shrink-0 px-4 py-2.5 bg-[#d49a37] text-white font-bold text-xs uppercase tracking-wider rounded hover:bg-[#b88226] transition disabled:opacity-50"
+                  onClick={() => setMultimediaType("video")}
+                  className={`flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                    multimediaType === "video"
+                      ? "bg-[#d49a37] text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
                 >
-                  {isFetchingYt ? "Đang tải..." : "Lấy thông tin"}
+                  🎬 Video YouTube
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMultimediaType("docx")}
+                  className={`flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                    multimediaType === "docx"
+                      ? "bg-[#175b8f] text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  📸 Phóng sự ảnh / Megastory (.docx)
                 </button>
               </div>
-              {ytError && <p className="mt-2 text-xs text-red-600">{ytError}</p>}
             </div>
 
-            {/* Khung xem trước và tùy chỉnh khi đã lấy được video */}
-            {youtubeVideoId && (
-              <div className="space-y-5 rounded-xl border border-slate-200 bg-slate-50 p-5 animate-fade-in">
-                <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Xem trước Video YouTube
-                  </h3>
-                  <span className="text-[11px] font-mono text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                    ID: {youtubeVideoId}
-                  </span>
-                </div>
-
-                {/* Trình phát nhúng thử */}
-                <div className="aspect-video w-full max-w-xl mx-auto overflow-hidden rounded-xl bg-black shadow">
-                  <iframe
-                    src={`https://www.youtube.com/embed/${youtubeVideoId}`}
-                    title="YouTube video player"
-                    className="w-full h-full border-0"
-                    allowFullScreen
-                  />
+            {multimediaType === "video" ? (
+              <form onSubmit={handleMultimediaSubmit} className="space-y-6">
+                <div className="rounded-xl border border-amber-200 bg-[#fffdfa] p-4 text-xs text-amber-900 leading-relaxed">
+                  💡 <strong>Chế độ Video Multimedia:</strong> Dán đường link video từ YouTube, hệ thống sẽ tự động trích xuất tiêu đề, nhúng player và tạo bài Multimedia video.
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                    Tiêu đề video (có thể chỉnh sửa lại) *
+                    Đường link Video YouTube *
                   </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="url"
+                      value={youtubeUrl}
+                      onChange={(e) => setYoutubeUrl(e.target.value)}
+                      placeholder="https://www.youtube.com/watch?v=... hoặc https://youtu.be/..."
+                      className="flex-1 bg-white border border-slate-300 rounded px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#d49a37]"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleFetchYoutubeInfo}
+                      disabled={isFetchingYt || !youtubeUrl.trim()}
+                      className="shrink-0 px-4 py-2.5 bg-[#d49a37] text-white font-bold text-xs uppercase tracking-wider rounded hover:bg-[#b88226] transition disabled:opacity-50"
+                    >
+                      {isFetchingYt ? "Đang tải..." : "Lấy thông tin"}
+                    </button>
+                  </div>
+                  {ytError && <p className="mt-2 text-xs text-red-600">{ytError}</p>}
+                </div>
+
+                {/* Khung xem trước và tùy chỉnh khi đã lấy được video */}
+                {youtubeVideoId && (
+                  <div className="space-y-5 rounded-xl border border-slate-200 bg-slate-50 p-5 animate-fade-in">
+                    <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                        Xem trước Video YouTube
+                      </h3>
+                      <span className="text-[11px] font-mono text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                        ID: {youtubeVideoId}
+                      </span>
+                    </div>
+
+                    <div className="aspect-video w-full max-w-xl mx-auto overflow-hidden rounded-xl bg-black shadow">
+                      <iframe
+                        src={`https://www.youtube.com/embed/${youtubeVideoId}`}
+                        title="YouTube video player"
+                        className="w-full h-full border-0"
+                        allowFullScreen
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                        Tiêu đề video *
+                      </label>
+                      <input
+                        type="text"
+                        value={videoTitle}
+                        onChange={(e) => setVideoTitle(e.target.value)}
+                        className="w-full bg-white border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-bold focus:outline-none focus:border-[#d49a37]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                        Đoạn mô tả ngắn (Sapo)
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={videoSapo}
+                        onChange={(e) => setVideoSapo(e.target.value)}
+                        placeholder="Mô tả tóm tắt nội dung video..."
+                        className="w-full bg-white border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-[#d49a37]"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* Checkbox vị trí hiển thị */}
+                <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-3 sm:space-y-0 sm:space-x-8 pt-2">
+                  <label className="flex items-center space-x-2 text-sm text-slate-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={isHero}
+                      onChange={(e) => setIsHero(e.target.checked)}
+                      className="rounded border-slate-300 text-[#d49a37] focus:ring-[#d49a37]"
+                    />
+                    <span className="font-medium">Đặt làm bài tiêu điểm lớn nhất (Hero)</span>
+                  </label>
+
+                  <label className="flex items-center space-x-2 text-sm text-slate-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={isFeatured}
+                      onChange={(e) => setIsFeatured(e.target.checked)}
+                      className="rounded border-slate-300 text-[#d49a37] focus:ring-[#d49a37]"
+                    />
+                    <span className="font-medium">Đánh dấu nổi bật (Đọc nhiều)</span>
+                  </label>
+                </div>
+
+                <div className="pt-4">
+                  <button
+                    type="submit"
+                    disabled={isLoading || !youtubeVideoId}
+                    className="w-full sm:w-auto px-8 py-3 bg-[#d49a37] text-white font-bold text-sm uppercase tracking-wider rounded-lg shadow hover:bg-[#b88226] transition disabled:opacity-50 cursor-pointer"
+                  >
+                    {isLoading ? (loadingMessage || "Đang xử lý...") : "Đăng Video Multimedia"}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              /* Đăng file Word docx cho Multimedia */
+              <form onSubmit={handleWordSubmit} className="space-y-6">
+                <div className="rounded-xl border border-sky-200 bg-sky-50/50 p-4 text-xs text-sky-900 leading-relaxed">
+                  📸 <strong>Chế độ Phóng sự ảnh / Megastory Multimedia:</strong> Tải file Word (.docx) chứa hình ảnh chất lượng cao. Hệ thống sẽ trích xuất và hiển thị bài viết dưới định dạng Multimedia phóng sự chuyên sâu.
+                </div>
+
+                <div
+                  onDrop={handleDrop}
+                  onDragOver={(e) => e.preventDefault()}
+                  className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
+                    file
+                      ? "border-emerald-500 bg-emerald-50/30"
+                      : "border-slate-300 hover:border-[#175b8f] bg-slate-50/50"
+                  }`}
+                >
                   <input
-                    type="text"
-                    value={videoTitle}
-                    onChange={(e) => setVideoTitle(e.target.value)}
-                    className="w-full bg-white border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 font-bold focus:outline-none focus:border-[#d49a37]"
+                    type="file"
+                    id="multimediaWordFileInput"
+                    accept=".docx"
+                    onChange={handleFileChange}
+                    className="hidden"
                   />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                    Đoạn mô tả ngắn (Sapo)
+                  <label htmlFor="multimediaWordFileInput" className="cursor-pointer block">
+                    <div className="space-y-2">
+                      <span className="text-sm font-bold text-[#0A2540] block">
+                        {file ? file.name : "Kéo thả file .docx phóng sự ảnh vào đây, hoặc bấm để chọn file"}
+                      </span>
+                      <p className="text-xs text-slate-500">
+                        {file
+                          ? `Kích thước: ${(file.size / 1024 / 1024).toFixed(2)} MB`
+                          : "Hỗ trợ file Word (.docx) chứa chùm ảnh phóng sự độ phân giải cao"}
+                      </p>
+                      <span className="inline-block text-xs font-semibold text-[#175b8f] underline pt-2">
+                        [ Chọn file Word từ máy tính ]
+                      </span>
+                    </div>
                   </label>
-                  <textarea
-                    rows={3}
-                    value={videoSapo}
-                    onChange={(e) => setVideoSapo(e.target.value)}
-                    placeholder="Mô tả tóm tắt nội dung video..."
-                    className="w-full bg-white border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-[#d49a37]"
-                  />
                 </div>
-              </div>
+
+                <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-3 sm:space-y-0 sm:space-x-8 pt-2">
+                  <label className="flex items-center space-x-2 text-sm text-slate-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={isHero}
+                      onChange={(e) => setIsHero(e.target.checked)}
+                      className="rounded border-slate-300 text-[#175b8f]"
+                    />
+                    <span className="font-medium">Đặt làm bài tiêu điểm lớn nhất (Hero)</span>
+                  </label>
+
+                  <label className="flex items-center space-x-2 text-sm text-slate-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={isFeatured}
+                      onChange={(e) => setIsFeatured(e.target.checked)}
+                      className="rounded border-slate-300 text-[#175b8f]"
+                    />
+                    <span className="font-medium">Đánh dấu nổi bật (Đọc nhiều)</span>
+                  </label>
+                </div>
+
+                <div className="pt-4">
+                  <button
+                    type="submit"
+                    disabled={isLoading || !file}
+                    className="w-full sm:w-auto px-8 py-3 bg-[#175b8f] text-white font-bold text-sm uppercase tracking-wider rounded shadow hover:bg-[#2576ae] transition disabled:opacity-50 cursor-pointer"
+                  >
+                    {isLoading ? (loadingMessage || "Đang xử lý...") : "Xuất bản Phóng sự Multimedia"}
+                  </button>
+                </div>
+              </form>
             )}
-
-            {/* Checkbox vị trí hiển thị */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-3 sm:space-y-0 sm:space-x-8 pt-2">
-              <label className="flex items-center space-x-2 text-sm text-slate-800 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isHero}
-                  onChange={(e) => setIsHero(e.target.checked)}
-                  className="rounded border-slate-300 text-[#d49a37] focus:ring-[#d49a37]"
-                />
-                <span className="font-medium">Đặt làm bài tiêu điểm lớn nhất (Hero)</span>
-              </label>
-
-              <label className="flex items-center space-x-2 text-sm text-slate-800 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isFeatured}
-                  onChange={(e) => setIsFeatured(e.target.checked)}
-                  className="rounded border-slate-300 text-[#d49a37] focus:ring-[#d49a37]"
-                />
-                <span className="font-medium">Đánh dấu nổi bật (Đọc nhiều)</span>
-              </label>
-            </div>
-
-            {/* Nút bấm Submit */}
-            <div className="pt-4">
-              <button
-                type="submit"
-                disabled={isLoading || !youtubeVideoId}
-                className="w-full sm:w-auto px-8 py-3 bg-[#d49a37] text-white font-bold text-sm uppercase tracking-wider rounded-lg shadow hover:bg-[#b88226] transition disabled:opacity-50 cursor-pointer"
-              >
-                {isLoading ? (loadingMessage || "Đang xử lý...") : "Đăng Video Multimedia"}
-              </button>
-            </div>
-          </form>
+          </div>
         ) : (
           /* ------------------------------------------------------------- */
           /* KHỐI 2: CÁC CHUYÊN MỤC BÀI VIẾT THÔNG THƯỜNG (FILE WORD)     */
