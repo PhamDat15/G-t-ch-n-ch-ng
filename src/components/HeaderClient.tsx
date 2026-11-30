@@ -74,14 +74,18 @@ export default function HeaderClient({
         />
 
         <div className="relative mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 pt-7 pb-6 md:flex-row">
-          {/* Logo Báo & Phụ đề 2 Tầng Chuẩn Báo chí & Tạp chí */}
+          {/* Logo Báo & Phụ đề 3 Tầng: "TẠP CHÍ" nhỏ trên, "Việt Nam Travel" to dưới */}
           <Link href="/" className="group text-center md:text-left block">
-            {/* Tầng 1: Tên Tạp chí với Font Serif Báo chí Cao cấp (Playfair Display) */}
-            <span className="font-masthead block text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#fbf7ee] transition duration-300 group-hover:text-amber-300 drop-shadow-md">
-              {siteName || "Tạp chí Việt Nam Travel"}
+            {/* Tầng 1: "TẠP CHÍ" — nhỏ, in hoa, tracking rộng, font sans */}
+            <span className="block text-[11px] sm:text-xs font-bold uppercase tracking-[0.35em] text-amber-300/85 font-sans leading-tight mb-0.5">
+              Tạp chí
             </span>
-            {/* Tầng 2: Dòng phụ đề định vị tạp chí chuyên sâu */}
-            <span className="mt-1.5 md:mt-2 block text-xs sm:text-[13px] md:text-sm font-normal text-slate-300/90 tracking-wide transition duration-300 group-hover:text-white">
+            {/* Tầng 2: "VIỆT NAM TRAVEL" — to, Playfair Display, nổi bật */}
+            <span className="font-masthead block text-4xl sm:text-5xl md:text-[3.5rem] font-black tracking-tight text-[#fbf7ee] transition duration-300 group-hover:text-amber-300 drop-shadow-md leading-none">
+              {siteName?.replace(/^Tạp chí\s+/i, "") || "Việt Nam Travel"}
+            </span>
+            {/* Tầng 3: Dòng phụ đề định vị tạp chí */}
+            <span className="mt-2 block text-[11px] sm:text-xs md:text-[13px] font-normal text-slate-300/80 tracking-wide transition duration-300 group-hover:text-white italic">
               {description || "Tạp chí điện tử về du lịch, văn hóa và di sản Việt Nam"}
             </span>
           </Link>
