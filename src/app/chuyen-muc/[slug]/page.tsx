@@ -188,11 +188,6 @@ export default async function CategoryPage({
                       />
                     </div>
                     <h2 className="mt-3.5 font-serif text-xl sm:text-2xl md:text-3xl font-bold leading-snug text-slate-900 group-hover:text-[#b88226] transition">
-                      {leadArticle.isFeatured && (
-                        <span className="inline-flex items-center gap-1 rounded bg-[#d49a37]/15 px-2 py-0.5 text-xs font-bold text-[#b88226] align-middle mr-2">
-                          📌 Bài đinh
-                        </span>
-                      )}
                       {leadArticle.title}
                     </h2>
                     <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed font-light line-clamp-3">
