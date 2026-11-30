@@ -6,7 +6,16 @@ import { useRouter } from "next/navigation";
 import { CATEGORIES } from "@/lib/constants";
 import WorldClockWeather from "@/components/WorldClockWeather";
 
-export default function HeaderClient({ currentCategory, siteName }: { currentCategory: string; siteName: string; slogan?: string }) {
+export default function HeaderClient({
+  currentCategory,
+  siteName,
+  description,
+}: {
+  currentCategory: string;
+  siteName: string;
+  slogan?: string;
+  description?: string;
+}) {
   const [compact, setCompact] = useState(false);
   const [query, setQuery] = useState("");
   const router = useRouter();
@@ -65,10 +74,15 @@ export default function HeaderClient({ currentCategory, siteName }: { currentCat
         />
 
         <div className="relative mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 pt-7 pb-6 md:flex-row">
-          {/* Logo Báo (Đã bỏ slogan) */}
-          <Link href="/" className="group text-center md:text-left">
-            <span className="block font-serif text-3xl font-black tracking-tight text-[#fbf7ee] transition duration-300 group-hover:text-amber-300 md:text-5xl drop-shadow-md">
-              {siteName || "Việt Nam Travel"}
+          {/* Logo Báo & Phụ đề 2 Tầng Chuẩn Báo chí & Tạp chí */}
+          <Link href="/" className="group text-center md:text-left block">
+            {/* Tầng 1: Tên Tạp chí với Font Serif Báo chí Cao cấp (Playfair Display) */}
+            <span className="font-masthead block text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#fbf7ee] transition duration-300 group-hover:text-amber-300 drop-shadow-md">
+              {siteName || "Tạp chí Việt Nam Travel"}
+            </span>
+            {/* Tầng 2: Dòng phụ đề định vị tạp chí chuyên sâu */}
+            <span className="mt-1.5 md:mt-2 block text-xs sm:text-[13px] md:text-sm font-normal text-slate-300/90 tracking-wide transition duration-300 group-hover:text-white">
+              {description || "Tạp chí điện tử về du lịch, văn hóa và di sản Việt Nam"}
             </span>
           </Link>
 
