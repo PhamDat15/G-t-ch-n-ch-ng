@@ -520,7 +520,7 @@ export default function ArticleImportForm({ defaultAuthor = "Ban Biên tập Vi�
                       onChange={(e) => setIsHero(e.target.checked)}
                       className="rounded border-slate-300 text-[#d49a37] focus:ring-[#d49a37]"
                     />
-                    <span className="font-medium">Đặt làm bài tiêu điểm lớn nhất (Hero)</span>
+                    <span className="font-medium text-amber-800">★ Đặt làm Hero tiêu điểm Trang chủ</span>
                   </label>
 
                   <label className="flex items-center space-x-2 text-sm text-slate-800 cursor-pointer">
@@ -530,7 +530,7 @@ export default function ArticleImportForm({ defaultAuthor = "Ban Biên tập Vi�
                       onChange={(e) => setIsFeatured(e.target.checked)}
                       className="rounded border-slate-300 text-[#d49a37] focus:ring-[#d49a37]"
                     />
-                    <span className="font-medium">Đánh dấu nổi bật (Đọc nhiều)</span>
+                    <span className="font-medium text-emerald-800">📌 Đặt làm Bài đinh của chuyên mục này</span>
                   </label>
                 </div>
 
@@ -592,7 +592,7 @@ export default function ArticleImportForm({ defaultAuthor = "Ban Biên tập Vi�
                       onChange={(e) => setIsHero(e.target.checked)}
                       className="rounded border-slate-300 text-[#175b8f]"
                     />
-                    <span className="font-medium">Đặt làm bài tiêu điểm lớn nhất (Hero)</span>
+                    <span className="font-medium text-amber-800">★ Đặt làm Hero tiêu điểm Trang chủ</span>
                   </label>
 
                   <label className="flex items-center space-x-2 text-sm text-slate-800 cursor-pointer">
@@ -602,7 +602,7 @@ export default function ArticleImportForm({ defaultAuthor = "Ban Biên tập Vi�
                       onChange={(e) => setIsFeatured(e.target.checked)}
                       className="rounded border-slate-300 text-[#175b8f]"
                     />
-                    <span className="font-medium">Đánh dấu nổi bật (Đọc nhiều)</span>
+                    <span className="font-medium text-emerald-800">📌 Đặt làm Bài đinh của chuyên mục này</span>
                   </label>
                 </div>
 
@@ -665,7 +665,7 @@ export default function ArticleImportForm({ defaultAuthor = "Ban Biên tập Vi�
                   onChange={(e) => setIsHero(e.target.checked)}
                   className="rounded border-slate-300 text-[#1A56DB] focus:ring-[#1A56DB]"
                 />
-                <span className="font-medium">Đặt làm bài tiêu điểm lớn nhất (Hero)</span>
+                <span className="font-medium text-amber-800">★ Đặt làm Hero tiêu điểm Trang chủ</span>
               </label>
 
               <label className="flex items-center space-x-2 text-sm text-slate-800 cursor-pointer">
@@ -675,7 +675,7 @@ export default function ArticleImportForm({ defaultAuthor = "Ban Biên tập Vi�
                   onChange={(e) => setIsFeatured(e.target.checked)}
                   className="rounded border-slate-300 text-[#1A56DB] focus:ring-[#1A56DB]"
                 />
-                <span className="font-medium">Đánh dấu nổi bật (Đọc nhiều)</span>
+                <span className="font-medium text-emerald-800">📌 Đặt làm Bài đinh của chuyên mục này</span>
               </label>
             </div>
 

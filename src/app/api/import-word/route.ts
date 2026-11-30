@@ -112,6 +112,13 @@ export async function POST(req: Request) {
       });
     }
 
+    if (finalIsFeatured) {
+      await prisma.article.updateMany({
+        where: { categoryId: category.id, isFeatured: true },
+        data: { isFeatured: false },
+      });
+    }
+
     // Tính thời gian đọc ước tính (~250 từ / phút)
     const wordCount = parsed.content.replace(/<[^>]*>/g, "").split(/\s+/).length;
     const readingTime = Math.max(2, Math.ceil(wordCount / 200));

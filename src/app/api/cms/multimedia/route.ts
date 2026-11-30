@@ -78,6 +78,14 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    // Nếu đặt làm Bài đinh chuyên mục, gỡ bài đinh cũ trong chuyên mục đó
+    if (finalIsFeatured) {
+      await prisma.article.updateMany({
+        where: { categoryId: category.id, isFeatured: true },
+        data: { isFeatured: false },
+      });
+    }
+
     // Đảm bảo tác giả tồn tại trong bảng User nếu có CSDL quan hệ
     let validAuthorId: string | null = null;
     try {
