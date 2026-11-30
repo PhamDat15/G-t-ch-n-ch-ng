@@ -656,6 +656,13 @@ export default function ArticleImportForm({ defaultAuthor = "Ban Biên tập Vi�
               </label>
             </div>
 
+            <div className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm leading-6 text-slate-700">
+              <p>
+                <strong className="text-[#0A2540]">Cách trình bày file DOCX:</strong>{" "}
+                Đặt tiêu đề bài viết ở dòng đầu (nên dùng Heading 1), đoạn văn tiếp theo là sapo; phần nội dung có thể chia mục bằng Heading 2/Heading 3. Chèn ảnh đúng vị trí cần hiển thị và ghi chú thích ngắn ngay dưới mỗi ảnh. Vui lòng lưu tệp ở định dạng <strong>.docx</strong> trước khi tải lên.
+              </p>
+            </div>
+
             {/* Checkbox vị trí hiển thị */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-3 sm:space-y-0 sm:space-x-8 pt-2">
               <label className="flex items-center space-x-2 text-sm text-slate-800 cursor-pointer">
