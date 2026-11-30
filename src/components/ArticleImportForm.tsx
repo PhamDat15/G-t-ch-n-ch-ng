@@ -27,6 +27,40 @@ const CATEGORIES = [
   { name: "Kinh nghiệm", slug: "kinh-nghiem" },
 ];
 
+function DocxFormattingGuide() {
+  return (
+    <section className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-4 text-sm leading-6 text-slate-700">
+      <h2 className="font-bold text-[#0A2540]">Cách trình bày file DOCX trước khi đăng bài</h2>
+      <ol className="mt-2 list-decimal space-y-2 pl-5">
+        <li>
+          <strong>Tiêu đề.</strong> Đặt tên bài ở đoạn đầu tiên trong Word. Bôi đen tiêu đề và chọn kiểu <strong>Heading 1 (Tiêu đề 1)</strong> trong tab Home (Trang đầu). Chỉ dùng Heading 1 cho tên bài.
+        </li>
+        <li>
+          <strong>Sapo (đoạn mở đầu).</strong> Ngay sau tiêu đề, tạo một đoạn riêng kiểu Normal (Thông thường) để tóm tắt bài. Viết hơn 20 ký tự vì hệ thống lấy đoạn văn đầu tiên đủ độ dài này làm sapo.
+        </li>
+        <li>
+          <strong>Thân bài.</strong> Dùng kiểu Normal cho các đoạn nội dung. Dùng Heading 2 (Tiêu đề 2) cho đề mục chính và Heading 3 (Tiêu đề 3) cho đề mục nhỏ nếu có.
+        </li>
+        <li>
+          <strong>Chèn ảnh.</strong> Đặt mỗi ảnh trong một đoạn riêng. Trong Word, chọn tùy chọn bố trí <strong>In Line with Text (Cùng dòng với văn bản)</strong> để đặt con trỏ được ngay sau ảnh.
+        </li>
+        <li>
+          <strong>Tách chú thích khỏi ảnh.</strong> Đặt con trỏ ngay sau ảnh và nhấn <strong>Enter</strong> một lần để tạo đoạn mới. Gõ chú thích trong đoạn này, ngay sau ảnh, dài từ <strong>1 đến 149 ký tự</strong> (tính cả khoảng trắng giữa các từ). Dùng kiểu Normal và tránh chèn đoạn trống giữa ảnh và chú thích. <strong>Shift+Enter</strong> chỉ xuống dòng trong cùng đoạn và có thể làm chú thích bị mất khi nhập bài.
+          <p className="mt-1 text-slate-600">
+            Mẫu trong Word <strong>[Ảnh] → Enter → Triền đê sông Đáy vào cuối tuần. (Ảnh: Internet)</strong>
+          </p>
+        </li>
+        <li>
+          <strong>Kiểm tra và tải lên.</strong> Bật nút <strong>¶</strong> trong tab Home để kiểm tra có dấu kết thúc đoạn ngay sau ảnh và một dấu nữa sau chú thích. Lưu dưới dạng <strong>Word Document (.docx)</strong>, rồi chọn tệp hoặc kéo thả vào ô tải lên.
+        </li>
+      </ol>
+      <p className="mt-3">
+        <strong>Lưu ý.</strong> Nếu ảnh không có chú thích, hệ thống vẫn có thể nhận nhầm một đoạn văn ngắn ngay sau ảnh là chú thích. Khi đó, hãy đặt ảnh ở cuối bài hoặc ngay trước một đề mục.
+      </p>
+    </section>
+  );
+}
+
 export default function ArticleImportForm({ defaultAuthor = "Ban Biên tập Việt Nam Travel" }: { defaultAuthor?: string }) {
   // State chung
   const [selectedCategory, setSelectedCategory] = useState("kham-pha");
@@ -584,6 +618,8 @@ export default function ArticleImportForm({ defaultAuthor = "Ban Biên tập Vi�
                   </label>
                 </div>
 
+                <DocxFormattingGuide />
+
                 <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-3 sm:space-y-0 sm:space-x-8 pt-2">
                   <label className="flex items-center space-x-2 text-sm text-slate-800 cursor-pointer">
                     <input
@@ -656,12 +692,7 @@ export default function ArticleImportForm({ defaultAuthor = "Ban Biên tập Vi�
               </label>
             </div>
 
-            <div className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm leading-6 text-slate-700">
-              <p>
-                <strong className="text-[#0A2540]">Cách trình bày file DOCX:</strong>{" "}
-                Đặt tiêu đề bài viết ở dòng đầu (nên dùng Heading 1), đoạn văn tiếp theo là sapo; phần nội dung có thể chia mục bằng Heading 2/Heading 3. Chèn ảnh đúng vị trí cần hiển thị và ghi chú thích ngắn ngay dưới mỗi ảnh. Vui lòng lưu tệp ở định dạng <strong>.docx</strong> trước khi tải lên.
-              </p>
-            </div>
+            <DocxFormattingGuide />
 
             {/* Checkbox vị trí hiển thị */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-3 sm:space-y-0 sm:space-x-8 pt-2">
