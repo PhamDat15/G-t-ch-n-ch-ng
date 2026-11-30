@@ -97,7 +97,7 @@ export default function EditArticleForm({
     }
   };
 
-  // 3. Đảo vị trí Hero tiêu điểm
+  // 3. Đảo vị trí Hero tiêu điểm trang chủ
   const handleToggleHero = async () => {
     setModerating(true);
     try {
@@ -113,6 +113,33 @@ export default function EditArticleForm({
       const data = await res.json();
       if (data.success) {
         setForm((prev) => ({ ...prev, isHero: !form.isHero }));
+        router.refresh();
+      } else {
+        alert(data.error || "Thao tác thất bại.");
+      }
+    } catch {
+      alert("Lỗi kết nối mạng.");
+    } finally {
+      setModerating(false);
+    }
+  };
+
+  // 4. Đảo vị trí Bài đinh chuyên mục
+  const handleToggleFeatured = async () => {
+    setModerating(true);
+    try {
+      const res = await fetch("/api/cms/moderate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          articleId: article.id,
+          action: "TOGGLE_FEATURED",
+          isFeatured: !form.isFeatured,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setForm((prev) => ({ ...prev, isFeatured: !form.isFeatured }));
         router.refresh();
       } else {
         alert(data.error || "Thao tác thất bại.");
@@ -152,7 +179,13 @@ export default function EditArticleForm({
 
           {form.isHero && (
             <span className="rounded bg-amber-400 px-2 py-0.5 text-[10px] font-black uppercase text-slate-950">
-              ★ HERO
+              ★ HERO HOME
+            </span>
+          )}
+
+          {form.isFeatured && (
+            <span className="rounded bg-emerald-600 px-2 py-0.5 text-[10px] font-black uppercase text-white">
+              📌 ĐINH MỤC
             </span>
           )}
         </div>
@@ -217,7 +250,20 @@ export default function EditArticleForm({
                     : "border border-[#d49a37] bg-[#fffdfa] text-[#b88226] hover:bg-[#d49a37] hover:text-white"
                 }`}
               >
-                {form.isHero ? "Bỏ Hero" : "Đặt Headline"}
+                {form.isHero ? "Bỏ Hero Home" : "★ Hero Trang Chủ"}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleToggleFeatured}
+                disabled={moderating}
+                className={`rounded-lg px-3 py-2 text-xs font-bold transition cursor-pointer ${
+                  form.isFeatured
+                    ? "bg-slate-200 text-slate-700 hover:bg-slate-300"
+                    : "border border-emerald-500 bg-emerald-50 text-emerald-800 hover:bg-emerald-600 hover:text-white"
+                }`}
+              >
+                {form.isFeatured ? "Bỏ Đinh Mục" : "📌 Đặt Đinh Mục"}
               </button>
             </>
           )}
@@ -388,7 +434,7 @@ export default function EditArticleForm({
                 onChange={(e) => setField("isHero", e.target.checked)}
                 className="rounded border-slate-300 text-[#175b8f]"
               />
-              Đặt làm bài Hero tiêu điểm
+              Đặt làm bài Hero tiêu điểm trang chủ
             </label>
             <label className="flex items-center gap-2 text-sm font-medium text-slate-800 cursor-pointer">
               <input
@@ -397,7 +443,7 @@ export default function EditArticleForm({
                 onChange={(e) => setField("isFeatured", e.target.checked)}
                 className="rounded border-slate-300 text-[#175b8f]"
               />
-              Đánh dấu nổi bật (Đọc nhiều)
+              Đặt làm bài đinh chuyên mục (📌 Đinh Mục)
             </label>
           </div>
 

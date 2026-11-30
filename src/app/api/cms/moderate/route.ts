@@ -46,8 +46,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, article: updated });
     }
 
-    // 3. Hành động ĐẶT NỔI BẬT (FEATURED)
+    // 3. Hành động ĐẶT BÀI ĐINH CHUYÊN MỤC (FEATURED)
     if (action === "TOGGLE_FEATURED") {
+      const target = await prisma.article.findUnique({
+        where: { id: articleId },
+        select: { categoryId: true },
+      });
+
+      // Nếu bật đinh cho bài này, tự động gỡ bài đinh cũ trong cùng chuyên mục để mỗi mục luôn có đúng 1 bài đinh đứng đầu
+      if (isFeatured && target?.categoryId) {
+        await prisma.article.updateMany({
+          where: { categoryId: target.categoryId, isFeatured: true },
+          data: { isFeatured: false },
+        });
+      }
+
       const updated = await prisma.article.update({
         where: { id: articleId },
         data: { isFeatured: Boolean(isFeatured) },

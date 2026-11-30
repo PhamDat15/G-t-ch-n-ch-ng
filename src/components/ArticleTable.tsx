@@ -13,7 +13,9 @@ export interface ArticleItem {
   isHero: boolean;
   isFeatured: boolean;
   publishedAt: string | Date;
+  categoryId?: string;
   category: {
+    id?: string;
     name: string;
   };
 }
@@ -90,6 +92,41 @@ export default function ArticleTable({
           prev.map((art) => {
             if (art.id === id) return { ...art, isHero: !currentIsHero };
             if (!currentIsHero) return { ...art, isHero: false };
+            return art;
+          })
+        );
+        router.refresh();
+      } else {
+        alert(data.error || "Thao tác thất bại.");
+      }
+    } catch {
+      alert("Lỗi kết nối mạng.");
+    } finally {
+      setLoadingId(null);
+    }
+  };
+
+  // 3. Đảo vị trí Bài đinh chuyên mục (Featured)
+  const handleToggleFeatured = async (id: string, currentIsFeatured: boolean, categoryId?: string) => {
+    setLoadingId(id);
+    try {
+      const res = await fetch("/api/cms/moderate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          articleId: id,
+          action: "TOGGLE_FEATURED",
+          isFeatured: !currentIsFeatured,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setArticles((prev) =>
+          prev.map((art) => {
+            if (art.id === id) return { ...art, isFeatured: !currentIsFeatured };
+            if (!currentIsFeatured && categoryId && ((art.categoryId && art.categoryId === categoryId) || (art.category?.id && art.category.id === categoryId))) {
+              return { ...art, isFeatured: false };
+            }
             return art;
           })
         );
@@ -197,35 +234,67 @@ export default function ArticleTable({
                   )}
                 </td>
 
-                {/* CỘT 3: VỊ TRÍ & NÚT HEADLINE TRỰC TIẾP (GỘP THÀNH 1 CỘT GỌN GÀNG) */}
+                {/* CỘT 3: VỊ TRÍ GHIM (HERO TRANG CHỦ & ĐINH CHUYÊN MỤC) */}
                 <td className="py-3.5 px-3">
-                  {art.isHero ? (
-                    <div className="flex items-center gap-1.5">
-                      <span className="rounded bg-amber-400 px-2 py-0.5 text-[10px] font-black uppercase text-slate-950 shadow-xs">
-                        ★ HERO
-                      </span>
-                      {isLeader && (
+                  <div className="flex flex-col gap-1.5 items-start">
+                    {/* 1. Hero Trang Chủ */}
+                    {art.isHero ? (
+                      <div className="flex items-center gap-1.5">
+                        <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[9px] font-black uppercase text-slate-950 shadow-xs">
+                          ★ Hero Home
+                        </span>
+                        {isLeader && (
+                          <button
+                            onClick={() => handleToggleHero(art.id, true)}
+                            disabled={loadingId === art.id}
+                            title="Hủy bài Hero trang chủ"
+                            className="text-[9px] text-slate-400 hover:text-rose-600 underline cursor-pointer"
+                          >
+                            Bỏ
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      isLeader && (
                         <button
-                          onClick={() => handleToggleHero(art.id, true)}
+                          onClick={() => handleToggleHero(art.id, false)}
                           disabled={loadingId === art.id}
-                          title="Hủy bài tiêu điểm Hero"
-                          className="text-[10px] text-slate-400 hover:text-rose-600 underline cursor-pointer"
+                          className="rounded border border-amber-300 bg-amber-50/60 px-1.5 py-0.5 text-[9px] font-bold text-amber-800 hover:bg-amber-100 transition cursor-pointer"
                         >
-                          Bỏ
+                          + Hero Home
                         </button>
-                      )}
-                    </div>
-                  ) : (
-                    isLeader && (
-                      <button
-                        onClick={() => handleToggleHero(art.id, false)}
-                        disabled={loadingId === art.id}
-                        className="rounded border border-amber-300 bg-amber-50/60 px-2 py-0.5 text-[10px] font-bold text-amber-800 hover:bg-amber-100 transition cursor-pointer"
-                      >
-                        + Headline
-                      </button>
-                    )
-                  )}
+                      )
+                    )}
+
+                    {/* 2. Bài Đinh Chuyên Mục */}
+                    {art.isFeatured ? (
+                      <div className="flex items-center gap-1.5">
+                        <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[9px] font-black uppercase text-white shadow-xs">
+                          📌 Đinh Mục
+                        </span>
+                        {isLeader && (
+                          <button
+                            onClick={() => handleToggleFeatured(art.id, true, art.categoryId || art.category?.id)}
+                            disabled={loadingId === art.id}
+                            title="Hủy bài đinh chuyên mục"
+                            className="text-[9px] text-slate-400 hover:text-rose-600 underline cursor-pointer"
+                          >
+                            Bỏ
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      isLeader && (
+                        <button
+                          onClick={() => handleToggleFeatured(art.id, false, art.categoryId || art.category?.id)}
+                          disabled={loadingId === art.id}
+                          className="rounded border border-emerald-300 bg-emerald-50/60 px-1.5 py-0.5 text-[9px] font-bold text-emerald-800 hover:bg-emerald-100 transition cursor-pointer"
+                        >
+                          + Đinh Mục
+                        </button>
+                      )
+                    )}
+                  </div>
                 </td>
 
                 {/* CỘT 4: THAO TÁC THIẾT YẾU (KHÔNG DƯ THỪA) */}

@@ -1,5 +1,6 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Pagination from "@/components/Pagination";
 import Link from "next/link";
 import Image from "next/image";
 import { prisma } from "@/lib/db";
@@ -56,27 +57,24 @@ function CategoryArticleImage({
   );
 }
 
-export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function CategoryPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ page?: string }>;
+}) {
   const { slug } = await params;
+  const { page } = await searchParams;
+  const currentPage = Math.max(1, parseInt(page || "1", 10) || 1);
 
   const category = await prisma.category.findUnique({
     where: { slug },
-    include: {
-      articles: {
-        where: { status: "PUBLISHED" },
-        orderBy: { publishedAt: "desc" },
-        take: 35,
-        select: {
-          id: true,
-          title: true,
-          slug: true,
-          sapo: true,
-          thumbnail: true,
-          author: true,
-          readingTime: true,
-          publishedAt: true,
-        },
-      },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      description: true,
     },
   });
 
@@ -84,20 +82,57 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
     notFound();
   }
 
-  const articles = category.articles;
+  const PAGE_SIZE_P1 = 26; // Trang 1: 5 bài Tầng 1 + 6 bài Tầng 2 + 15 bài Tầng 3
+  const PAGE_SIZE_OTHER = 20; // Trang 2 trở đi: 20 bài mỗi trang
+  const isFirstPage = currentPage === 1;
+
+  // 1. Đếm tổng số bài viết đã xuất bản trong chuyên mục
+  const totalArticles = await prisma.article.count({
+    where: { categoryId: category.id, status: "PUBLISHED" },
+  });
+
+  const totalPages =
+    totalArticles > PAGE_SIZE_P1
+      ? 1 + Math.ceil((totalArticles - PAGE_SIZE_P1) / PAGE_SIZE_OTHER)
+      : 1;
+
+  // 2. Phân trang và ưu tiên bài đinh (isFeatured = true) lên đầu
+  const take = isFirstPage ? PAGE_SIZE_P1 : PAGE_SIZE_OTHER;
+  const skip = isFirstPage ? 0 : PAGE_SIZE_P1 + (currentPage - 2) * PAGE_SIZE_OTHER;
+
+  const articles = await prisma.article.findMany({
+    where: { categoryId: category.id, status: "PUBLISHED" },
+    orderBy: [
+      { isFeatured: "desc" }, // 📌 Bài đinh chuyên mục luôn được ưu tiên đứng đầu
+      { publishedAt: "desc" },
+    ],
+    skip,
+    take,
+    select: {
+      id: true,
+      title: true,
+      slug: true,
+      sapo: true,
+      thumbnail: true,
+      author: true,
+      readingTime: true,
+      publishedAt: true,
+      isFeatured: true,
+    },
+  });
+
   const isVideoCategory = category.slug === "multimedia";
   const subCategories = SUB_CATEGORIES_MAP[category.slug] || ["Nổi bật", "Mới nhất", "Tiêu điểm", "Góc nhìn"];
 
-  // 1. TẦNG 1: Cụm Tiêu điểm đầu trang (Hero Cluster)
-  // Bài 1 là bài đinh lớn nhất; Bài 2, 3, 4, 5 là 4 bài vệ tinh xếp lưới 2x2 bên cạnh
-  const leadArticle = articles[0];
-  const clusterArticles = articles.slice(1, 5);
+  // 1. TẦNG 1: Cụm Tiêu điểm đầu trang (Hero Cluster) - chỉ hiện ở Trang 1
+  const leadArticle = isFirstPage ? articles[0] : null;
+  const clusterArticles = isFirstPage ? articles.slice(1, 5) : [];
 
-  // 2. TẦNG 2: Khối Top 6 Tin Nổi Bật (Trending Grid 1-6 chuẩn báo Tiền Phong)
-  const trendingArticles = articles.slice(5, 11);
+  // 2. TẦNG 2: Khối Top 6 Tin Nổi Bật - chỉ hiện ở Trang 1
+  const trendingArticles = isFirstPage ? articles.slice(5, 11) : [];
 
   // 3. TẦNG 3: Dòng chảy tin tức chuyên sâu (Feed danh sách cổ điển)
-  const feedArticles = articles.slice(11);
+  const feedArticles = isFirstPage ? articles.slice(11) : articles;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#fcfbf9] text-slate-900 antialiased selection:bg-[#d49a37] selection:text-white">
@@ -153,6 +188,11 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
                       />
                     </div>
                     <h2 className="mt-3.5 font-serif text-xl sm:text-2xl md:text-3xl font-bold leading-snug text-slate-900 group-hover:text-[#b88226] transition">
+                      {leadArticle.isFeatured && (
+                        <span className="inline-flex items-center gap-1 rounded bg-[#d49a37]/15 px-2 py-0.5 text-xs font-bold text-[#b88226] align-middle mr-2">
+                          📌 Bài đinh
+                        </span>
+                      )}
                       {leadArticle.title}
                     </h2>
                     <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed font-light line-clamp-3">
@@ -249,8 +289,11 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
               <section className="space-y-6 pt-2">
                 <div className="flex items-center justify-between border-b-2 border-slate-900 pb-2">
                   <h3 className="font-serif text-lg font-black uppercase tracking-wide text-slate-900">
-                    Tin Mới Nhất Trong Chuyên Mục
+                    {isFirstPage ? "Tin Mới Nhất Trong Chuyên Mục" : `Danh Sách Bài Viết — Trang ${currentPage}`}
                   </h3>
+                  <span className="text-xs font-semibold text-slate-500">
+                    Trang {currentPage} / {totalPages}
+                  </span>
                 </div>
 
                 <div className="space-y-5 divide-y divide-stone-200">
@@ -291,6 +334,13 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
                 </div>
               </section>
             )}
+
+            {/* Thanh Phân Trang Chuẩn Báo Điện Tử */}
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              basePath={`/chuyen-muc/${category.slug}`}
+            />
           </>
         )}
       </main>
