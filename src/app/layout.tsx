@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Merriweather, Playfair_Display } from "next/font/google";
 import "./globals.css";
 
-// Sử dụng Inter: font không chân (Sans-serif) chuẩn quốc tế cho toàn bộ nội dung
-const inter = Inter({
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
+// Sử dụng Merriweather: font báo chí truyền thống chuẩn mực cho toàn bộ nội dung website
+const merriweather = Merriweather({
+  weight: ["300", "400", "700", "900"],
   subsets: ["vietnamese", "latin"],
-  variable: "--font-inter",
+  variable: "--font-merriweather",
   display: "swap",
 });
 
-// Playfair Display: font có chân (Serif) sang trọng, chuẩn typography tạp chí và báo chí nghệ thuật
+// Playfair Display: font nghệ thuật cao cấp chỉ dành riêng cho tiêu đề Tạp chí trên Header
 const playfair = Playfair_Display({
   weight: ["600", "700", "800", "900"],
   subsets: ["vietnamese", "latin"],
@@ -34,9 +34,9 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${inter.variable} ${playfair.variable} h-full antialiased`}
+      className={`${merriweather.variable} ${playfair.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans bg-[#fbfbf9] text-slate-900">
+      <body className="min-h-full flex flex-col font-serif bg-[#fbfbf9] text-slate-900">
         {children}
       </body>
     </html>
