@@ -19,7 +19,7 @@ export const FALLBACK_USERS: Record<
 > = {
   admin: { pass: "admin", fullName: "Trưởng Mục (Ban Biên Tập)", role: "ADMIN" },
   phamdat: { pass: "dat738@", fullName: "Phạm Đạt", role: "ADMIN" },
-  huy: { pass: "huy829@", fullName: "Huy", role: "REPORTER" },
+  huy: { pass: "huy829@", fullName: "Quang Huy", role: "REPORTER" },
   duyanh: { pass: "duy641@", fullName: "Nguyễn DuyAnh", role: "REPORTER" },
   phuonglinh: { pass: "linh291@", fullName: "Phương Linhh", role: "REPORTER" },
   halinh: { pass: "linh402@", fullName: "Hà Linh", role: "REPORTER" },

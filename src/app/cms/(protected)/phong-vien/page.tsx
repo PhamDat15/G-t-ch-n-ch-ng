@@ -1,6 +1,7 @@
 import { prisma, Prisma } from "@/lib/db";
 import { getCurrentUser, FALLBACK_USERS } from "@/lib/admin-auth";
 import { redirect } from "next/navigation";
+import SyncAuthorsButton from "@/components/SyncAuthorsButton";
 
 export const dynamic = "force-dynamic";
 
@@ -65,16 +66,19 @@ export default async function ReportersManagementPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-[#b46b2a]">
-          Nhân sự tòa soạn
-        </p>
-        <h1 className="font-serif text-3xl font-black text-[#123b5d]">
-          Danh sách Phóng viên & Tài khoản ({fullList.length} nhân sự)
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Quản lý tài khoản đăng nhập của các phóng viên, biên tập viên và trưởng mục trong tòa soạn.
-        </p>
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-[#b46b2a]">
+            Nhân sự tòa soạn
+          </p>
+          <h1 className="font-serif text-3xl font-black text-[#123b5d]">
+            Danh sách Phóng viên & Tài khoản ({fullList.length} nhân sự)
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Quản lý tài khoản đăng nhập của các phóng viên, biên tập viên và trưởng mục trong tòa soạn.
+          </p>
+        </div>
+        <SyncAuthorsButton />
       </div>
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">

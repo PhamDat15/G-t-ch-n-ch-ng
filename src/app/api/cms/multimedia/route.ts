@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import slugify from "slugify";
 import { getCurrentUser } from "@/lib/admin-auth";
+import { resolveAuthorId } from "@/lib/author-sync";
 
 export async function POST(req: NextRequest) {
   try {
@@ -86,22 +87,10 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // Đảm bảo tác giả tồn tại trong bảng User nếu có CSDL quan hệ
+    // Đảm bảo tác giả tồn tại trong bảng User (ưu tiên khớp đúng nhân sự theo tên tác giả)
     let validAuthorId: string | null = null;
     try {
-      if (currentUser?.id) {
-        const dbUser = await prisma.user.upsert({
-          where: { username: currentUser.username || currentUser.id },
-          update: { fullName: currentUser.fullName, role: currentUser.role },
-          create: {
-            username: currentUser.username || currentUser.id,
-            password: "default_password_hash",
-            fullName: currentUser.fullName,
-            role: currentUser.role,
-          },
-        });
-        validAuthorId = dbUser.id;
-      }
+      validAuthorId = await resolveAuthorId(finalAuthor, currentUser);
     } catch (e) {
       console.warn("Không thể liên kết User FK, để null:", e);
       validAuthorId = null;

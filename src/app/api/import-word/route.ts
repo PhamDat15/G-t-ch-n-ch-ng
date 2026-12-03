@@ -7,6 +7,7 @@ import { s3Client } from "@/lib/r2";
 import { GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import slugify from "slugify";
 import { getCurrentUser } from "@/lib/admin-auth";
+import { resolveAuthorId } from "@/lib/author-sync";
 
 // Cho phép function chạy tối đa 60 giây trên Vercel để xử lý các file nhiều ảnh
 export const maxDuration = 60;
@@ -126,23 +127,10 @@ export async function POST(req: Request) {
     // Lưu vào CSDL
     const finalThumbnail = customThumbnail || parsed.thumbnail;
 
-    // Đảm bảo tác giả tồn tại trong bảng User nếu có CSDL quan hệ
+    // Đảm bảo tác giả tồn tại trong bảng User (ưu tiên khớp đúng nhân sự theo tên tác giả)
     let validAuthorId: string | null = null;
     try {
-      if (currentUser?.id) {
-        // Tìm hoặc tạo User trong DB để thỏa mãn Foreign Key constraint
-        const dbUser = await prisma.user.upsert({
-          where: { username: currentUser.username || currentUser.id },
-          update: { fullName: currentUser.fullName, role: currentUser.role },
-          create: {
-            username: currentUser.username || currentUser.id,
-            password: "default_password_hash",
-            fullName: currentUser.fullName,
-            role: currentUser.role,
-          },
-        });
-        validAuthorId = dbUser.id;
-      }
+      validAuthorId = await resolveAuthorId(author, currentUser);
     } catch (e) {
       console.warn("Không thể liên kết User FK, để null:", e);
       validAuthorId = null;
