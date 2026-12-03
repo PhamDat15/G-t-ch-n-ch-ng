@@ -13,6 +13,7 @@ export default async function ReportersManagementPage() {
 
   // 1. Tự động đồng bộ toàn bộ danh sách FALLBACK_USERS vào bảng User nếu chưa có
   try {
+    await prisma.user.deleteMany({ where: { username: "phamdat" } });
     for (const [username, info] of Object.entries(FALLBACK_USERS)) {
       await prisma.user.upsert({
         where: { username },
